@@ -83,7 +83,7 @@ export default function Navbar() {
         {/* Logo */}
         <Logo/>
         {/* Desktop links */}
-        <ul className="hidden flex-1 items-center justify-center gap-8 md:flex">
+        <ul className="hidden flex-1 items-center justify-center gap-8 lg:flex">
           {NAV_LINKS.map(({ href, label }) => (
             <li key={href} className={!user?._id && label == 'Dashboard' ? "hidden" : ''}>
               <Link
@@ -100,7 +100,7 @@ export default function Navbar() {
         </ul>
 
         {/* Desktop actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {!user ? (
             <>
               <Link
@@ -129,7 +129,7 @@ export default function Navbar() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          className={`rounded-md p-2 text-blue-300 md:hidden ${focusRing}`}
+          className={`rounded-md p-2 text-blue-300 lg:hidden ${focusRing}`}
           onClick={() => setIsOpen((open) => !open)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
@@ -150,7 +150,7 @@ export default function Navbar() {
       <div
         id="mobile-menu"
         aria-hidden={!isOpen}
-        className={`grid transition-[grid-template-rows] duration-300 ease-out md:hidden ${
+        className={`grid transition-[grid-template-rows] duration-300 ease-out lg:hidden ${
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >

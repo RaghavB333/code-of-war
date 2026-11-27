@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState, useRef } from "react";
+import { useEffect,useRef } from "react";
 import {
   motion,
   useScroll,
@@ -18,7 +18,6 @@ import Protocols from "@/components/Protocols";
 import FAQSection from "@/components/FAQSection";
 import MissionSection from "@/components/Missionsection";
 import Logo from "@/lib/Logo";
-import ContactSection from "@/components/ContactSection";
 
 const mono = "font-mono uppercase tracking-widest";
 const ease = [0.22, 1, 0.36, 1];
@@ -211,42 +210,42 @@ function RuneRing() {
 }
 
 /* Cursor ring that follows the mouse (desktop / fine pointers only) */
-function Cursor() {
-  const [enabled, setEnabled] = useState(false);
-  const [big, setBig] = useState(false);
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 450, damping: 38, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 450, damping: 38, mass: 0.4 });
+// function Cursor() {
+//   const [enabled, setEnabled] = useState(false);
+//   const [big, setBig] = useState(false);
+//   const x = useMotionValue(-100);
+//   const y = useMotionValue(-100);
+//   const sx = useSpring(x, { stiffness: 450, damping: 38, mass: 0.4 });
+//   const sy = useSpring(y, { stiffness: 450, damping: 38, mass: 0.4 });
 
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    setEnabled(true);
-    const move = (e) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      setBig(!!e.target.closest?.("a,button,[data-cursor]"));
-    };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, [x, y]);
+//   useEffect(() => {
+//     if (!window.matchMedia("(pointer: fine)").matches) return;
+//     setEnabled(true);
+//     const move = (e) => {
+//       x.set(e.clientX);
+//       y.set(e.clientY);
+//       setBig(!!e.target.closest?.("a,button,[data-cursor]"));
+//     };
+//     window.addEventListener("mousemove", move);
+//     return () => window.removeEventListener("mousemove", move);
+//   }, [x, y]);
 
-  if (!enabled) return null;
-  return (
-    <>
-      <motion.div style={{ x: sx, y: sy }} className="fixed top-0 left-0 z-[300] pointer-events-none">
-        <motion.div
-          animate={{ scale: big ? 1.7 : 1 }}
-          transition={{ duration: 0.25 }}
-          className="w-9 h-9 -ml-[18px] -mt-[18px] rounded-full border border-blue-300 bg-[color-mix(in_srgb,blue-300_8%,transparent)]"
-        />
-      </motion.div>
-      <motion.div style={{ x, y }} className="fixed top-0 left-0 z-[300] pointer-events-none">
-        <div className="w-1.5 h-1.5 -ml-[3px] -mt-[3px] rounded-full bg-blue-300" />
-      </motion.div>
-    </>
-  );
-}
+//   if (!enabled) return null;
+//   return (
+//     <>
+//       <motion.div style={{ x: sx, y: sy }} className="fixed top-0 left-0 z-[300] pointer-events-none">
+//         <motion.div
+//           animate={{ scale: big ? 1.7 : 1 }}
+//           transition={{ duration: 0.25 }}
+//           className="w-9 h-9 -ml-[18px] -mt-[18px] rounded-full border border-blue-300 bg-[color-mix(in_srgb,blue-300_8%,transparent)]"
+//         />
+//       </motion.div>
+//       <motion.div style={{ x, y }} className="fixed top-0 left-0 z-[300] pointer-events-none">
+//         <div className="w-1.5 h-1.5 -ml-[3px] -mt-[3px] rounded-full bg-blue-300" />
+//       </motion.div>
+//     </>
+//   );
+// }
 
 /* 3D tilt + moving light for cards */
 function useTilt(max = 8) {
@@ -471,7 +470,7 @@ const CheckIcon = () => (
         .realm-root { transition: --accent .9s ease, --accent-fg .9s ease; }
       `}</style>
 
-      <Cursor />
+      {/* <Cursor /> */}
 
       {/* scroll progress bar */}
       <motion.div
@@ -702,16 +701,16 @@ const CheckIcon = () => (
         {/* How Code runs */}
         <section
           data="Execution Flow"
-          className="px-4 md:px-0 mx-auto mt-28 md:mt-32"
+          className="md:px-0 mx-auto mt-28 md:mt-32"
         >
-          <SectionLabel n="03" name="Execution Flow" className="max-w-7xl mx-auto" />
-        <ExecutionFlowGSAP/>
+          <SectionLabel n="03" name="Execution Flow" className="max-w-7xl mx-auto px-4" />
+          <ExecutionFlowGSAP/>
         </section>
 
         {/* Multiplayer Section */}
         <section
           data="multiplayer"
-          className="px-4 md:px-8 max-w-8xl mx-auto mt-24 md:mt-32"
+          className="px-4 md:px-4 max-w-8xl mx-auto mt-24 md:mt-32"
         >
           <SectionLabel n="04" name="Multiplayer Network" className="mb-8 max-w-7xl mx-auto" />
           <MultiplayerEarthSection />
@@ -724,26 +723,17 @@ const CheckIcon = () => (
           data="Mission & Vision"
           className="mx-auto mt-24 md:mt-20"
         >
-          <SectionLabel n="06" name="Mission & Vision" className="max-w-7xl mx-auto" />
+          <SectionLabel n="06" name="Mission & Vision" className="max-w-7xl mx-auto px-4" />
           <MissionSection/>
         </section>
 
         {/* FAQ */}
         <section
           data="FAQ"
-          className="px-4 md:px-8 max-w-8xl mx-auto mt-24 md:mt-20"
+          className="px-4 md:px-4 max-w-8xl mx-auto mt-24 md:mt-20"
         >
           <SectionLabel n="07" name="FAQ" className="max-w-7xl mx-auto" />
         <FAQSection/>
-        </section>
-
-        {/* Contact Us */}
-        <section
-          data="Contact Us"
-          className="px-4 md:px-8 max-w-8xl mx-auto mt-24 md:mt-20"
-        >
-          <SectionLabel n="08" name="Contact Us" className="max-w-7xl mx-auto" />
-          <ContactSection/>
         </section>
 
 

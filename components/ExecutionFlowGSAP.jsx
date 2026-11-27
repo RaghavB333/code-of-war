@@ -144,7 +144,7 @@ export default function ExecutionFlowGSAP({ executionSteps = defaultSteps }) {
       {/* Top HUD Bar */}
       <div className="max-w-7xl mx-auto md:px-6 pt-8">
         <div className="pointer-events-none flex items-center gap-3">
-          <h3 className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-[2.6rem] lg:leading-tight">
+          <h3 className="text-3xl font-bold tracking-tight ms-4 lg:ms-0 text-white md:text-4xl lg:text-[2.6rem] lg:leading-tight">
             How your code <span className="text-blue-500">Runs</span>
           </h3>
         </div>

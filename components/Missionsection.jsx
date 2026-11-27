@@ -75,6 +75,23 @@ function FadeUp({ show, delay = 0, className = "", children }) {
 export default function MissionSection() {
   const sectionRef = useRef(null);
   const { seen } = useVisibility(sectionRef);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    setIsDesktop(mediaQuery.matches);
+
+    const handleResize = (e) => {
+      setIsDesktop(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleResize);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleResize);
+    };
+  }, []);
 
   return (
     <div
@@ -100,9 +117,11 @@ export default function MissionSection() {
       <div className="pointer-events-none absolute -left-40 bottom-0 z-50 h-[100px] w-[420px] -translate-y-1 rounded-full bg-blue-500/10 blur-3xl" />
 
       {/* ---- 3D tornado, anchored to the right ---- */}
+      {isDesktop && (
       <div className="pointer-events-none absolute right-[-15%] top-0 z-[1] flex h-full w-full items-center justify-center opacity-60 sm:right-[-10%] md:right-[-5%] md:w-[65%] md:opacity-95 lg:-right-80 lg:w-[110%]">
         <Vortex />
       </div>
+      )}
 
       {/* ---- soft dark vignette so the text stays crisp ---- */}
       <div className="pointer-events-none absolute inset-0 z-10 w-full bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/85 to-transparent md:w-[60%]" />

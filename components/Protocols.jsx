@@ -20,7 +20,6 @@ export default function Protocols({ pillars = [], mono = "", SectionLabel, Pilla
   const reduce = useReducedMotion();
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
-  const progressBarRef = useRef(null);
 
   useLayoutEffect(() => {
     if (reduce || typeof window === "undefined") return;
@@ -46,11 +45,6 @@ export default function Protocols({ pillars = [], mono = "", SectionLabel, Pilla
           scrub: 1.1,
           invalidateOnRefresh: true,
           anticipatePin: 1,
-          onUpdate: (self) => {
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${self.progress})`;
-            }
-          },
         },
       });
     }, sectionRef);
@@ -97,7 +91,7 @@ export default function Protocols({ pillars = [], mono = "", SectionLabel, Pilla
       ref={sectionRef}
       className="relative w-full h-screen overflow-hidden bg-[#0a0a0a] text-white mt-32"
     >
-    {SectionLabel && <SectionLabel n="05" name="Protocols of War" className={"max-w-7xl mx-auto"} />}
+    {SectionLabel && <SectionLabel n="05" name="Protocols of War" className={"max-w-7xl mx-auto px-4"} />}
       <div className="flex h-full w-full items-center overflow-hidden">
         <div
           ref={trackRef}

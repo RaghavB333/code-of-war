@@ -55,13 +55,11 @@ const LobbyContext = ({ children }) => {
         };
         
         socket.on('connect', () => {
-          console.log('Connected to server with socket ID:', socket.id);
           registerUser(); // register on first connect
         });
   
         // Register again if the socket reconnects
         socket.on('reconnect', () => {
-          console.log("Reconnected:", socket.id);
           registerUser();
         });
   

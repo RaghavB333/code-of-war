@@ -53,19 +53,92 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
     camera.position.set(0, 0, 5.5);
 
     // 3. Renderer #0a0a0a background blending with alpha: true for transparent background
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    // const renderer = new THREE.WebGLRenderer({
+    //   antialias: true,
+    //   alpha: true,
+    //   powerPreference: "high-performance",
+    // });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    // renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // renderer.setSize(container.clientWidth, container.clientHeight);
+    // renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // renderer.toneMapping = THREE.NoToneMapping;
+    // renderer.toneMappingExposure = 1;
+
+    // container.appendChild(renderer.domElement);
+
+
+    //* 3. Responsive WebGL Renderer
+    const isMobile =
+      window.matchMedia("(max-width: 767px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
+
+    let renderer;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        alpha: true,
+        powerPreference: isMobile ? "default" : "high-performance",
+        precision: "mediump",
+        failIfMajorPerformanceCaveat: false,
+      });
+    } catch (error) {
+      console.error("Three.js WebGL initialization failed:", error);
+      return;
+    }
+
+    const maxPixelRatio = isMobile ? 1.5 : 2;
+
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, maxPixelRatio)
+    );
+
+    renderer.setSize(
+      container.clientWidth,
+      container.clientHeight
+    );
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.toneMappingExposure = 1;
 
-    container.appendChild(renderer.domElement);
+    renderer.setClearColor(0x000000, 0);
+
+    const canvas = renderer.domElement;
+
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+
+    // Detect WebGL context loss
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      console.error("Earth WebGL context lost!");
+    });
+
+    // Detect WebGL context restoration
+    canvas.addEventListener("webglcontextrestored", () => {
+      console.log("Earth WebGL context restored!");
+    });
+
+    container.appendChild(canvas);
+
+    console.log("Three.js initialized:", {
+      mobile: isMobile,
+      pixelRatio: renderer.getPixelRatio(),
+      maxTextureSize: renderer.capabilities.maxTextureSize,
+    });
+
+    // console.log("Three.js initialized:", {
+    //   mobile: isMobile,
+    //   pixelRatio: renderer.getPixelRatio(),
+    //   maxTextureSize: renderer.capabilities.maxTextureSize,
+    // });
+
+
+
+
 
     // 4. Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
@@ -113,13 +186,23 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
         return;
       }
 
+      // if (texture) {
+      //   texture.colorSpace = THREE.SRGBColorSpace;
+      //   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      //   fallbackMaterial.map = texture;
+      //   fallbackMaterial.color.set(0xffffff);
+      //   fallbackMaterial.needsUpdate = true;
+      // }
+
+
       if (texture) {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        optimizeTexture(texture, renderer);
+
         fallbackMaterial.map = texture;
         fallbackMaterial.color.set(0xffffff);
         fallbackMaterial.needsUpdate = true;
       }
+
 
       if (model) {
         if (texture) {
@@ -160,7 +243,7 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
     });
 
     // 6. mouse/touch interaction for rotating the earth
-    const canvas = renderer.domElement;
+    // const canvas = renderer.domElement;
 
     const handlePointerDown = (event) => {
       if (!earth) return;
@@ -226,16 +309,44 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
     canvas.addEventListener("pointercancel", handlePointerUp);
 
     // 7. resizeObserver to handle window resize
+    // const resizeObserver = new ResizeObserver(() => {
+    //   const width = container.clientWidth;
+    //   const height = container.clientHeight;
+    //   if (!width || !height) return;
+
+    //   camera.aspect = width / height;
+    //   camera.updateProjectionMatrix();
+    //   renderer.setSize(width, height);
+    // });
+    // resizeObserver.observe(container);
+
+
+
+
     const resizeObserver = new ResizeObserver(() => {
       const width = container.clientWidth;
       const height = container.clientHeight;
+
       if (!width || !height) return;
 
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+
       renderer.setSize(width, height);
     });
+
     resizeObserver.observe(container);
+
+    // Initial size synchronization
+    const initialWidth = container.clientWidth;
+    const initialHeight = container.clientHeight;
+
+    if (initialWidth > 0 && initialHeight > 0) {
+      camera.aspect = initialWidth / initialHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(initialWidth, initialHeight);
+    }
+
 
     // 8. main animation loop
     const clock = new THREE.Clock();
@@ -296,8 +407,15 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
       canvas.removeEventListener("pointerup", handlePointerUp);
       canvas.removeEventListener("pointercancel", handlePointerUp);
 
+      // renderer.dispose();
+      // renderer.forceContextLoss();
+
+      // if (renderer.domElement.parentNode === container) {
+      //   container.removeChild(renderer.domElement);
+      // }
+      renderer.setAnimationLoop(null);
+
       renderer.dispose();
-      renderer.forceContextLoss();
 
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -309,6 +427,69 @@ const EarthScene = forwardRef(function EarthScene(props, ref) {
 });
 
 export default EarthScene;
+
+
+
+
+function optimizeTexture(texture, renderer) {
+  const image = texture.image;
+
+  if (!image) return texture;
+
+  const maxTextureSize = renderer.capabilities.maxTextureSize;
+
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+
+  const largestDimension = Math.max(width, height);
+
+  // Resize only when the image exceeds GPU limits.
+  if (largestDimension > maxTextureSize) {
+    const scale = maxTextureSize / largestDimension;
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.max(1, Math.floor(width * scale));
+    canvas.height = Math.max(1, Math.floor(height * scale));
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      console.warn("Unable to optimize Earth texture.");
+      return texture;
+    }
+
+    context.drawImage(
+      image,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    texture.image = canvas;
+    texture.needsUpdate = true;
+
+    console.log("Earth texture optimized:", {
+      original: `${width}x${height}`,
+      optimized: `${canvas.width}x${canvas.height}`,
+    });
+  }
+
+  texture.anisotropy = Math.min(
+    4,
+    renderer.capabilities.getMaxAnisotropy()
+  );
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  return texture;
+}
+
+
+
+
+
 
 // ---------------------------------------------------------------------------
 // multiplayer connection effects: arcs and moving particles

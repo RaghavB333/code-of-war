@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Mail, MessageSquare, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import axios from "axios";
 import ParticleSphereRefactor from "./ParticleSphere";
@@ -13,6 +13,23 @@ export default function ContactSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    setIsDesktop(mediaQuery.matches);
+
+    const handleResize = (e) => {
+      setIsDesktop(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleResize);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleResize);
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -191,18 +208,21 @@ const handleSubmit = async (e) => {
           {/* ========================================================================= */}
           {/* RIGHT COLUMN: 3D MODEL CIRCLE SLOT                                       */}
           {/* ========================================================================= */}
-          <div className="relative flex items-center justify-center py-6 lg:py-0">
- 
-            <div className="relative z-10 flex h-[310px] w-[310px] sm:h-[390px] sm:w-[390px] lg:h-[420px] lg:w-[420px] shrink-0 items-center justify-center">
-             
-                <div className="relative h-full w-full flex items-center justify-center">
-                  <ParticleSphereRefactor/>
+          {isDesktop && (
+            <div className="relative flex items-center justify-center py-6 lg:py-0">
+
+              <div className="relative z-10 flex h-[420px] w-[420px] shrink-0 items-center justify-center">
+
+                <div className="relative flex h-full w-full items-center justify-center">
+                  <ParticleSphereRefactor />
                 </div>
 
-              {/* Pedestal Bottom Highlight Arc */}
-              <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-16 w-48 rounded-[100%] bg-blue-500/20 blur-md" />
+                {/* Pedestal Bottom Highlight Arc */}
+                <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-16 w-48 rounded-[100%] bg-blue-500/20 blur-md" />
+
+              </div>
             </div>
-          </div>
+          )}
 
         </div>
       </div>
