@@ -75,10 +75,15 @@ io.use((socket, next) => {
 });
 
 
-app.get("/health", (res)=> {
+app.get("/health", (req, res) => {
   console.log("Server is running");
-  res.send("server is running");
-})
+
+  res.status(200).json({
+    status: "ok",
+    message: "Socket server is running",
+    timestamp: new Date().toISOString(),
+  });
+});
 
 /* ----------------- Next.js -> socket: "emit this event to these rooms" ----------------- */
 

@@ -1108,7 +1108,6 @@ function SubmissionDetail({ id, userId, onBack, onRestore }) {
       const analyzeUrl = process.env.NEXT_PUBLIC_ANALZYER;
       const response = await axios.post(`${analyzeUrl}/analyze`, { code: analysisCode, language: data.language });
       setAnalysisResults(response.data);
-      console.log("Code analysis results:", response.data);
     } catch (error) {
       console.error("Error analyzing code:", error);
       notify("error", "An error occurred while analyzing the code.");
@@ -1643,7 +1642,6 @@ useEffect(() => {
     if (lobbyOver) return;
     if (!isLoggedIn) return goLogin();
     if (!isRunning) judge("run");
-    console.log("fetch judge0..........");
   };
 
   const openSubmission = (id, label) => {

@@ -187,7 +187,6 @@ function ProblemsContent() {
         return res.json();
       })
       .then((json) => {
-        console.log("Fetched problems:", json);
         setData({
           problems: json.problems ?? [],
           total: json.total ?? 0,
